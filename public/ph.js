@@ -23,6 +23,8 @@
       capture_pageleave: true,
       session_recording: { maskAllInputs: true },
     });
+    // Variante del título (?g=alternadores, led, ...) para comparar en PostHog.
+    window.posthog.register({ variante: window.__landingVariante || 'original' });
   }
 
   if (document.readyState === 'complete') start();
@@ -37,7 +39,8 @@
     if (!canal) return;
     window.posthog.capture('contacto_click', {
       canal: canal,
-      cta: a.getAttribute('data-cta') || null,
+      // Landings: data-cta. Inicio (React): el link ya lleva ref_cta en la URL.
+      cta: a.getAttribute('data-cta') || (href.match(/[?&]ref_cta=([^&]+)/) || [])[1] || null,
       pagina: location.pathname,
     });
   }, true);
