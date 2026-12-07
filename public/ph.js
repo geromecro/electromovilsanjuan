@@ -1,7 +1,7 @@
 /* PostHog: analítica + grabación de visitas (session replay).
  * Proyecto "electromovilsanjuan.com" (us.posthog.com, proyecto 790409).
  * La clave de proyecto (phc_...) es pública por diseño: va en el navegador.
- * Se carga después del evento "load" para no frenar la página (Quality Score de Ads).
+ * Arranca apenas se lee el HTML (defer); la librería se baja async y no frena la página.
  * Lo que la gente escribe en formularios queda tapado (maskAllInputs).
  * Clic a WhatsApp o teléfono → evento "contacto_click" con la página y el botón (data-cta).
  */
@@ -27,8 +27,11 @@
     window.posthog.register({ variante: window.__landingVariante || 'original' });
   }
 
-  if (document.readyState === 'complete') start();
-  else window.addEventListener('load', start, { once: true });
+  // Arranca ya (el script va con defer: corre al terminar de leer el HTML).
+  // Antes esperaba el evento "load" y se perdían las visitas cortas: el 07/12/26
+  // PostHog veía solo ~54% de los clics de Ads (outputs/investigacion_landings_posthog
+  // en google-ads-automation). array.js se baja async: no frena lo que se ve.
+  start();
 
   // Clics de contacto (WhatsApp / teléfono). Si PostHog aún no cargó, el stub los encola.
   document.addEventListener('click', function (ev) {
